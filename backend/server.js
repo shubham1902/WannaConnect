@@ -14,18 +14,41 @@ app.use('/api/auth', authRoutes);
 const server = http.createServer(app);
 const io = new Server(server ,{
   cors: {
-    origin: "http://localhost:5173 ",
+    origin: "*",
     methods: ["GET", "POST"],
   },
 });
+const onlineUsers = {};
+
 io.on("connection", (socket) => {
   console.log("A user connected:", socket.id);
 
-  // 👉 Step 2: Listen for "chat_message" here and broadcast it out
-  socket.on("chat_message", (msg) => {
-    socket.broadcast.emit("chat_message", msg);
-  });
+  // 👉 Step 2: Listen for "register_user" here and broadcast it out
+  socket.on("register_user", (userId) => {
+    onlineUsers[userId] = socket.id;
+//  socket.broadcast.emit("user_registered", socket.id);
+ });
+  socket.on("send_message", (recipientId , message) => {
+ const recipientSocketId = onlineUsers[recipientId];
+  if (recipientSocketId) {
+    io.to(recipientSocketId).emit("receive_message", message);
+  }
+  else {
+    console.log(`User with ID ${recipientId} is not online.`);
+  }
+//  socket.broadcast.emit("user_registered", socket.id);
+ });
+ socket.on("disconnect", () => {
+    console.log("A user disconnected:", socket.id);
+    // Remove the user from the onlineUsers object
+    for (const [userId, socketId] of Object.entries(onlineUsers)) {
+      if (socketId === socket.id) {
+        delete onlineUsers[userId];
+        break;
+      }
+    }
 });
+})
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
