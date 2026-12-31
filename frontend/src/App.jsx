@@ -6,7 +6,7 @@ import viteLogo from './assets/vite.svg'
 import io from 'socket.io-client'
 
 import './App.css'
-const socket = io('https://wanna-connect.vercel.app/');
+const socket = io('https://wannaconnect-u2w8.onrender.com/');
 function App() {
   const [userId, setUserId] = useState('');
   const [registeredId, setRegisteredId] = useState('');
